@@ -1,6 +1,6 @@
-# MATHS
+# MATHSZ
 
-MATHS is a responsive, browser-based mathematics learning workspace for Classes 9-12. It combines a local question search, function plotting, calculus experiments, geometry tools, formulas, and practice questions. No backend or build step is required.
+MATHSZ (Mathematical Intelligence and Learning System) is a responsive mathematics learning workspace for Classes 9–12. It combines a source-labelled learning library, safe function plotting, calculus and geometry experiments, formulas, practice questions, a local computing lab, progress tracking, and a provider-independent AI tutor interface.
 
 ## Run it
 
@@ -11,6 +11,16 @@ python -m http.server 8000
 ```
 
 Then open `http://localhost:8000`.
+
+The browser-only modules work without credentials. The AI tutor uses `/api/chat` and `/api/status`, with OpenAI and Gemini behind one server-side provider abstraction. Set `AI_PROVIDER` and the matching server-side key in deployment. When credentials are absent, the tutor reports that state instead of generating a fake answer.
+
+For local development, use the included dependency-free server so `/api/*` routes execute correctly:
+
+```sh
+npm run dev
+```
+
+Then open `http://localhost:8000`. Static Live Server cannot execute serverless API routes, so it is not a valid AI test environment.
 
 ## Structure
 
@@ -29,6 +39,12 @@ assets/developer-portrait.jpeg    Developer portrait used on the final PDF page
 src/worked-examples.js            Original MATHS worked examples
 scripts/import-pdf-banks.mjs      PDF text importer
 src/source-config.js              Future source import configuration
+server/ai-service.js              Provider-independent AI service
+api/chat.js                       Secure AI chat route
+api/status.js                     Backend/provider status route
+api/config.js                     Public Supabase configuration status route
+src/supabase-client.js            Supabase Auth and protected data client
+supabase/schema.sql               Auth, progress, conversation and admin data model with RLS
 ```
 
 ## Question search
@@ -54,6 +70,11 @@ For future NCERT materials, add only content that is permitted to reuse, preserv
 - **Geometry lab:** Draggable constructions and editable dimensions with area, perimeter, volume, and total surface area calculations.
 - **Formula library:** Search, filters, copy, favourites, and chapter references.
 - **Practice arena:** A separate practice dataset with answer checking, explanations, timing, scores, and review. These are practice examples, not official NCERT questions.
+- **Student dashboard:** Practice attempts are recorded in browser local storage and summarized without fabricated progress metrics.
+- **Computing lab:** Evaluate expressions, approximate derivatives and integrals, calculate 2×2 determinants, and summarize comma-separated data.
+- **MATHSZ AI:** A secure `/api/chat` and `/api/status` contract with mode-aware tutoring, bounded context, provider switching, validation, classified errors, timeout handling, and truthful error states.
+
+Student authentication, persistent conversation consent, and administrator analytics require a Supabase project. Create a project, run `supabase/schema.sql` in its SQL editor, then set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the local/deployment environment. The RLS schema is provided in `supabase/schema.sql`; no local demo account is presented as secure authentication. The Supabase anon key is intended for the browser; never add a service-role key to `.env` used by frontend code.
 
 ## Adding practice questions
 
